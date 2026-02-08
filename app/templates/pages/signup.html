@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}회원가입 - AIZEVA{% endblock %}
+
+{% block content %}
+<div class="container mx-auto flex min-h-[calc(100vh-8rem)] items-center justify-center px-4">
+    <div class="w-full max-w-md">
+        <div class="card p-6 space-y-6">
+            <div class="space-y-2 text-center">
+                <h1 class="text-2xl font-bold">회원가입</h1>
+                <p class="text-sm text-muted-foreground">새 계정을 만드세요</p>
+            </div>
+
+            {% if error %}
+            <div class="p-4 rounded-md bg-red-50 text-red-700 border border-red-200">
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <form action="/api/auth/signup" method="post" class="space-y-4">
+                <div class="space-y-2">
+                    <label for="email" class="text-sm font-medium">이메일</label>
+                    <input type="email" id="email" name="email" required
+                           placeholder="name@example.com"
+                           class="input w-full">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="username" class="text-sm font-medium">사용자명</label>
+                    <input type="text" id="username" name="username" required
+                           placeholder="사용자명 (2-20자)"
+                           minlength="2" maxlength="20"
+                           class="input w-full">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="password" class="text-sm font-medium">비밀번호</label>
+                    <input type="password" id="password" name="password" required
+                           placeholder="비밀번호 (6자 이상)"
+                           minlength="6"
+                           class="input w-full">
+                </div>
+
+                <div class="space-y-2">
+                    <label for="password_confirm" class="text-sm font-medium">비밀번호 확인</label>
+                    <input type="password" id="password_confirm" name="password_confirm" required
+                           placeholder="비밀번호 확인"
+                           minlength="6"
+                           class="input w-full">
+                </div>
+
+                <button type="submit" class="btn btn-primary w-full">
+                    회원가입
+                </button>
+            </form>
+
+            <div class="text-center text-sm">
+                이미 계정이 있으신가요?
+                <a href="/login" class="text-primary hover:underline font-medium">로그인</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+services:
+  app:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: aizeva-app
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - ./app:/app
+    expose:
+      - "8000"
+    networks:
+      - aizeva-network
+
+  nginx:
+    image: nginx:alpine
+    container_name: aizeva-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./app/static:/usr/share/nginx/html/static:ro
+    depends_on:
+      - app
+    networks:
+      - aizeva-network
+
+networks:
+  aizeva-network:
+    driver: bridge

@@ -1,0 +1,29 @@
+<!-- Header Component -->
+<header class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+    <div class="container mx-auto flex h-14 items-center px-4">
+        <!-- Logo -->
+        <div class="mr-4 flex">
+            <a href="/" class="flex items-center space-x-2">
+                <span class="text-xl font-bold">AIZEVA</span>
+            </a>
+        </div>
+
+        <!-- Spacer -->
+        <div class="flex flex-1 items-center justify-end space-x-2">
+            {% if user %}
+                <!-- 로그인 상태 -->
+                <span class="text-sm text-muted-foreground mr-2">{{ user.username }}님</span>
+                {% if user.is_admin %}
+                    <a href="/admin" class="btn btn-secondary text-sm">관리자</a>
+                {% endif %}
+                <form action="/api/auth/logout" method="post" class="inline">
+                    <button type="submit" class="btn btn-outline text-sm">로그아웃</button>
+                </form>
+            {% else %}
+                <!-- 비로그인 상태 -->
+                <a href="/login" class="btn btn-outline text-sm">로그인</a>
+                <a href="/signup" class="btn btn-primary text-sm">회원가입</a>
+            {% endif %}
+        </div>
+    </div>
+</header>

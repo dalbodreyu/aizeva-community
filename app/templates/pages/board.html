@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}{{ current_board.name }} - AIZEVA{% endblock %}
+
+{% block content %}
+<div class="flex flex-col">
+    <!-- 게시판 헤더 -->
+    <section class="w-full py-8 bg-gradient-to-b from-secondary/50">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex flex-col items-center space-y-2 text-center">
+                <h1 class="text-2xl font-bold tracking-tighter sm:text-3xl">
+                    {{ current_board.name }}
+                </h1>
+                <p class="text-muted-foreground">
+                    {{ current_board.description }}
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- 게시판 콘텐츠 -->
+    <section class="w-full py-8">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 좌측: 게시판 목록 -->
+                <aside class="lg:col-span-3">
+                    <div class="card p-4">
+                        <h2 class="font-semibold mb-4">게시판 목록</h2>
+                        <nav class="space-y-2">
+                            {% if boards %}
+                                {% for board in boards %}
+                                <a href="/board/{{ board.slug }}"
+                                   class="block px-3 py-2 rounded-md text-sm hover:bg-accent transition-colors
+                                          {% if current_board and current_board.id == board.id %}bg-accent font-medium{% endif %}">
+                                    {{ board.name }}
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-sm text-muted-foreground px-3 py-2">게시판이 없습니다.</p>
+                            {% endif %}
+                        </nav>
+                    </div>
+                </aside>
+
+                <!-- 중앙: 게시글 목록 -->
+                <div class="lg:col-span-6">
+                    <div class="card">
+                        <div class="p-4 border-b flex items-center justify-between">
+                            <div>
+                                <h2 class="font-semibold">{{ current_board.name }}</h2>
+                                {% if q %}
+                                <p class="text-sm text-muted-foreground">"{{ q }}" 검색 결과 ({{ posts|length }}건)</p>
+                                {% endif %}
+                            </div>
+                            {% if can_write %}
+                            <a href="/write?board={{ current_board.slug }}"
+                               class="btn btn-primary text-sm">
+                                글쓰기
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="divide-y">
+                            {% if posts %}
+                                {% for post in posts %}
+                                <a href="/post/{{ post.id }}" class="block p-4 hover:bg-accent/50 transition-colors">
+                                    <div class="flex items-start justify-between">
+                                        <div class="space-y-1 flex-1 min-w-0">
+                                            <div class="flex items-center gap-2">
+                                                {% if post.is_pinned %}
+                                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-primary text-primary-foreground">
+                                                    고정
+                                                </span>
+                                                {% endif %}
+                                                <h3 class="font-medium truncate">{{ post.title }}</h3>
+                                            </div>
+                                            <p class="text-sm text-muted-foreground">
+                                                {{ post.author_name }} · {{ post.created_at }}
+                                            </p>
+                                        </div>
+                                        <div class="text-sm text-muted-foreground ml-4 whitespace-nowrap">
+                                            조회 {{ post.view_count }}
+                                        </div>
+                                    </div>
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <div class="p-8 text-center text-muted-foreground">
+                                    {% if q %}
+                                    "{{ q }}" 검색 결과가 없습니다.
+                                    <br>
+                                    <a href="/board/{{ current_board.slug }}" class="text-primary hover:underline mt-2 inline-block">
+                                        전체 목록 보기
+                                    </a>
+                                    {% else %}
+                                    게시글이 없습니다.
+                                    {% if can_write %}
+                                    <br>
+                                    <a href="/write?board={{ current_board.slug }}" class="text-primary hover:underline mt-2 inline-block">
+                                        첫 게시글을 작성해보세요!
+                                    </a>
+                                    {% endif %}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <!-- 페이지네이션 -->
+                        {% if total_pages > 1 %}
+                        <div class="p-4 border-t flex justify-center">
+                            <nav class="flex items-center space-x-2">
+                                {% set query_params = '&q=' + q if q else '' %}
+                                {% if page > 1 %}
+                                <a href="/board/{{ current_board.slug }}?page={{ page - 1 }}{{ query_params }}" class="btn btn-outline text-sm">&lt;</a>
+                                {% else %}
+                                <button class="btn btn-outline text-sm" disabled>&lt;</button>
+                                {% endif %}
+
+                                {% for p in range(1, total_pages + 1) %}
+                                    {% if p == page %}
+                                    <button class="btn btn-primary text-sm">{{ p }}</button>
+                                    {% elif p >= page - 2 and p <= page + 2 %}
+                                    <a href="/board/{{ current_board.slug }}?page={{ p }}{{ query_params }}" class="btn btn-outline text-sm">{{ p }}</a>
+                                    {% endif %}
+                                {% endfor %}
+
+                                {% if page < total_pages %}
+                                <a href="/board/{{ current_board.slug }}?page={{ page + 1 }}{{ query_params }}" class="btn btn-outline text-sm">&gt;</a>
+                                {% else %}
+                                <button class="btn btn-outline text-sm" disabled>&gt;</button>
+                                {% endif %}
+                            </nav>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- 우측: 검색 -->
+                <aside class="lg:col-span-3">
+                    <div class="card p-4">
+                        <h2 class="font-semibold mb-4">검색</h2>
+                        <form action="/board/{{ current_board.slug }}" method="get" class="space-y-4">
+                            <input type="text" name="q" placeholder="제목 또는 내용 검색..."
+                                   value="{{ q or '' }}"
+                                   class="input w-full">
+                            <button type="submit" class="btn btn-primary w-full">검색</button>
+                            {% if q %}
+                            <a href="/board/{{ current_board.slug }}" class="btn btn-outline w-full">초기화</a>
+                            {% endif %}
+                        </form>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

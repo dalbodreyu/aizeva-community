@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}AIZEVA - 커뮤니티{% endblock %}
+
+{% block content %}
+<div class="flex flex-col">
+    <!-- Hero Section -->
+    <section class="w-full py-12 md:py-24 lg:py-32 bg-gradient-to-b from-secondary/50">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="flex flex-col items-center space-y-4 text-center">
+                <h1 class="text-3xl font-bold tracking-tighter sm:text-4xl md:text-5xl lg:text-6xl">
+                    아이제바(AIZEVA) 커뮤니티 서비스에<br class="hidden sm:inline">
+                    오신 것을 환영합니다
+                </h1>
+                <p class="mx-auto max-w-[700px] text-muted-foreground md:text-xl">
+                    다양한 주제로 자유롭게 소통하고 정보를 나눌 수 있는 커뮤니티입니다.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Boards Section -->
+    <section class="w-full py-12">
+        <div class="container mx-auto px-4 md:px-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- 좌측: 게시판 목록 -->
+                <aside class="lg:col-span-3">
+                    <div class="card p-4">
+                        <h2 class="font-semibold mb-4">게시판 목록</h2>
+                        <nav class="space-y-2">
+                            {% if boards %}
+                                {% for board in boards %}
+                                <a href="/board/{{ board.slug }}"
+                                   class="block px-3 py-2 rounded-md text-sm hover:bg-accent transition-colors
+                                          {% if current_board and current_board.id == board.id %}bg-accent font-medium{% endif %}">
+                                    {{ board.name }}
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <p class="text-sm text-muted-foreground px-3 py-2">게시판이 없습니다.</p>
+                            {% endif %}
+                        </nav>
+                    </div>
+                </aside>
+
+                <!-- 중앙: 게시글 목록 -->
+                <div class="lg:col-span-6">
+                    <div class="card">
+                        <div class="p-4 border-b flex items-center justify-between">
+                            <h2 class="font-semibold">
+                                {% if current_board %}{{ current_board.name }}{% else %}전체 게시글{% endif %}
+                            </h2>
+                            {% if user %}
+                            <a href="/write{% if current_board %}?board={{ current_board.slug }}{% endif %}"
+                               class="btn btn-primary text-sm">
+                                글쓰기
+                            </a>
+                            {% endif %}
+                        </div>
+                        <div class="divide-y">
+                            {% if posts %}
+                                {% for post in posts %}
+                                <a href="/post/{{ post.id }}" class="block p-4 hover:bg-accent/50 transition-colors">
+                                    <div class="flex items-start justify-between">
+                                        <div class="space-y-1">
+                                            <h3 class="font-medium">{{ post.title }}</h3>
+                                            <p class="text-sm text-muted-foreground">
+                                                {{ post.author_name }} · {{ post.created_at }}
+                                            </p>
+                                        </div>
+                                        <div class="text-sm text-muted-foreground">
+                                            조회 {{ post.view_count }}
+                                        </div>
+                                    </div>
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <div class="p-8 text-center text-muted-foreground">
+                                    게시글이 없습니다.
+                                </div>
+                            {% endif %}
+                        </div>
+                        <!-- 페이지네이션 -->
+                        <div class="p-4 border-t flex justify-center">
+                            <nav class="flex items-center space-x-2">
+                                <button class="btn btn-outline text-sm" disabled>&lt;</button>
+                                <button class="btn btn-primary text-sm">1</button>
+                                <button class="btn btn-outline text-sm" disabled>&gt;</button>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 우측: 검색 -->
+                <aside class="lg:col-span-3">
+                    <div class="card p-4">
+                        <h2 class="font-semibold mb-4">검색</h2>
+                        <form action="/" method="get" class="space-y-4">
+                            <input type="text" name="q" placeholder="검색어 입력..."
+                                   class="input w-full">
+                            <button type="submit" class="btn btn-primary w-full">검색</button>
+                        </form>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
